@@ -1,0 +1,14 @@
+version: 2
+authtoken:
+region: ap
+
+tunnels:
+  my-fastapi:
+    proto: http
+    addr: fastapi:8000
+    domain: gyrostatically-nonclimbable-socorro.ngrok-free.dev
+    host_header: rewrite
+    inspect: false
+    schemes:
+      - https
+    pooling_enabled: true

@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:  
+  # ── FastAPI ────────────────────────────────────────────────────
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"
+    networks:
+      - ngrok_net
+    restart: unless-stopped
+
+  # ── ngrok (official image) ─────────────────────────────────────
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ngrok_tunnel
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
+    volumes:
+      - ./ngrok.yml:/etc/ngrok.yml
+    command: start --all --config /etc/ngrok.yml --log=stdout
+    ports:
+      - "4040:4040"           # ngrok dashboard: http://localhost:4040
+    networks:
+      - ngrok_net
+    depends_on:
+      - fastapi
+    stop_signal: SIGQUIT
+    restart: unless-stopped
+
+networks:
+  ngrok_net:
+    driver: bridge
